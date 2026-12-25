@@ -3,12 +3,33 @@
 A free-roam driving game in three.js. You are a jackrabbit on a three-wheeler, with a desert full
 of red rock, raised highways, a loop and the whole Las Vegas Strip to jump off.
 
+![The jackrabbit driving up the Strip at sunset](docs/strip.jpg)
+
+|                                                      |                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| ![A barrel roll high above the Strip](docs/roll.jpg) | ![The desert road, with a ramp and the loop](docs/desert.jpg) |
+
+![Parked in front of the Lucky Lepus neon sign](docs/neon-rabbit.jpg)
+
+## What there is to do
+
+There is no clock and no goal. Some places to start:
+
+- Jump the canyon, or climb the red rock and leap off the top.
+- Drive the raised highways, on or off them wherever you like, and go round the Big Zero loop.
+- Ride the observation tower's elevator, then drive off the edge.
+- Climb the LED sphere and the black pyramid, or launch off the Eiffel Tower ramp.
+- Jump the lake to set off the fountains, and drive through the mall.
+- Flip, spin and roll in the air. A clean landing counts, and the longest jump is remembered.
+
 ## Run it
 
 There is no build step. The browser loads the files in `src/` directly, but it needs a web server
 to do so: opening `index.html` from disk will not work.
 
 ```sh
+git clone https://github.com/AlexCheungy/dry-heat.git
+cd dry-heat
 npm start        # serves http://localhost:8123 (needs Python)
 ```
 
