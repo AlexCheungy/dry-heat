@@ -1,0 +1,23 @@
+{
+  "name": "dry-heat",
+  "version": "1.0.0",
+  "description": "A free-roam desert and Las Vegas Strip driving game in three.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8123 --bind 127.0.0.1",
+    "test": "node --import ./tests/setup.js --test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "three": "0.128.0"
+  }
+}

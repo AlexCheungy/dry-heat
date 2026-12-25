@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dry Heat Vegas drive</title>
+    <meta
+      name="claude:search"
+      content="Dry Heat is a 3D free-roam driving game set in the desert outside Las Vegas and on a drivable Strip. You steer a jackrabbit's three-wheeler over open flyovers, round a neon loop, up a glowing sphere, through a mall and off a tower with an elevator, flipping and spinning through long floaty jumps. Red rock by day, neon by night. An open-world stunt driving sandbox made with three.js."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bungee&family=Yellowtail&family=Rubik:wght@400;600&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.min.js"
+        },
+        "integrity": {
+          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.min.js": "sha384-+7VW8Rny1GMNQLteWBRZULFnMDur7GPhGeywh2qB6r16ML7CI+ITvhl2vdRM72Dh"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="view" aria-label="Dry Heat game view"></canvas>
+
+    <div id="hud" hidden>
+      <div id="air">
+        <div id="airtime" class="big">0.0 s</div>
+        <span id="trick"></span>
+        <span id="record"></span>
+      </div>
+      <canvas id="map" width="280" height="280"></canvas>
+      <div id="dash">
+        <div id="speed" class="big">0</div>
+        <button id="unit" aria-label="Switch between mph and km/h">mph</button>
+        <div id="nitro" aria-label="Nitro"><i></i></div>
+      </div>
+      <div id="note" class="big" role="status"></div>
+    </div>
+
+    <div id="menu">
+      <div>
+        <h1>Dry Heat</h1>
+        <p id="intro" role="status">
+          No clock and no goal. Just a jackrabbit, three wheels, a valley full of red rock and the
+          whole Strip to jump off.
+        </p>
+        <button id="drive" disabled>Loading</button>
+        <p id="keys">
+          <b>On the ground:</b> <kbd>W A S D</kbd> or arrows drive, <kbd>Space</kbd> drifts,
+          <kbd>Shift</kbd> burns nitro.<br />
+          <b>In the air:</b> press <kbd>W</kbd> again to dive and front flip, <kbd>S</kbd> to float
+          and backflip, <kbd>A</kbd> <kbd>D</kbd> to spin and steer, <kbd>Space</kbd> with
+          <kbd>A</kbd> <kbd>D</kbd> to roll. Nitro pushes wherever the nose points.<br />
+          <kbd>R</kbd> back to the road. <kbd>P</kbd> pause. <kbd>U</kbd> mph or km/h.
+        </p>
+      </div>
+    </div>
+
+    <div id="touch">
+      <div>
+        <button data-action="left" aria-label="Steer left">Left</button>
+        <button data-action="right" aria-label="Steer right">Right</button>
+      </div>
+      <div>
+        <button data-action="dive">Dive</button>
+        <button data-action="drift">Drift</button>
+        <button data-action="brake">Brake</button>
+        <button data-action="boost">Nitro</button>
+      </div>
+    </div>
+
+    <div id="corner">
+      <button id="mute" aria-pressed="false">Sound on</button>
+      <button id="reset">Reset</button>
+    </div>
+
+    <script>
+      // Runs even if the game's own files cannot load. A missing web font is harmless.
+      addEventListener(
+        'error',
+        ({ target }) => {
+          const drive = document.getElementById('drive');
+          if (target.tagName === 'LINK' || !drive.disabled) return;
+          drive.textContent = 'Not available';
+          document.getElementById('intro').textContent =
+            'The game could not load. Check your connection and refresh the page. ' +
+            'It also needs a browser with WebGL turned on.';
+        },
+        true,
+      );
+    </script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
