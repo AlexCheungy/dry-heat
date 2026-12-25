@@ -58,3 +58,7 @@ npm run format
 - [three.js](https://threejs.org) r128, loaded from cdnjs.
 - The Las Vegas welcome sign is Betty Willis's 1959 design, which she left in the public domain.
 - The neon rabbit and the painted boulder arches are original designs for this game.
+
+## License
+
+[MIT](LICENSE)

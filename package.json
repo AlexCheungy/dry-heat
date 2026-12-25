@@ -2,6 +2,7 @@
   "name": "dry-heat",
   "version": "1.0.0",
   "description": "A free-roam desert and Las Vegas Strip driving game in three.js",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
