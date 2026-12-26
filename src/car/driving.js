@@ -65,7 +65,8 @@ function applyPedals(speed, dt, { boosting, onDeck, sliding }) {
 
   if (controls.gas || boosting) speed += (boosting ? 46 : 27) * max(0, 1 - speed / topSpeed) * dt;
   else speed *= exp(-0.35 * dt);
-  if (speed > topSpeed) speed *= exp(-0.5 * dt);
+  // Speed left over from nitro or a boost pad fades gradually.
+  if (speed > topSpeed) speed = topSpeed + (speed - topSpeed) * exp(-0.4 * dt);
 
   if (onDeck) {
     for (const pad of boostPads) {

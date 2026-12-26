@@ -55,6 +55,14 @@ test('nitro burns while held and refills as soon as it is released', () => {
   assert.ok(car.nitro > 0.85);
 });
 
+test('speed from nitro carries on for a few seconds, then fades', () => {
+  launch({ x: 0, z: 700, speed: 98 }, { gas: true });
+  run(2);
+  assert.ok(car.velocity.z > 80);
+  run(5);
+  assert.ok(car.velocity.z < 74);
+});
+
 highways.forEach((line, number) => {
   test(`highway ${number} drives end to end without falling through`, () => {
     launch({ ...line[2], y: line[2].y + 0.2, yaw: headingTo(line[2], line[3]) }, { gas: true });
