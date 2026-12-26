@@ -3,6 +3,8 @@
 A free-roam driving game in three.js. You are a jackrabbit on a three-wheeler, with a desert full
 of red rock, raised highways, a loop and the whole Las Vegas Strip to jump off.
 
+**[Play it in your browser](https://alexcheungy.github.io/dry-heat/)**
+
 ![The jackrabbit driving up the Strip at sunset](docs/strip.jpg)
 
 |                                                      |                                                               |
