@@ -16,6 +16,9 @@ const DRIVING_KEYS = {
   ShiftRight: 'boost',
 };
 
+/** What a touch button does besides its own action. Nitro's gas never dives. */
+const ALSO_PRESSES = { brake: 'slide', boost: 'gas' };
+
 /** Gas pressed again in the air means dive. */
 function pressPedal(source, action) {
   press(source, action);
@@ -57,16 +60,17 @@ export function connectInput(game) {
   for (const button of document.querySelectorAll('#touch [data-action]')) {
     const { action } = button.dataset;
     const source = `touch ${action}`;
+    const extra = ALSO_PRESSES[action];
     button.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       if (game.isPaused()) game.togglePause();
       pressPedal(source, action);
-      if (action === 'brake') press('touch slide', 'slide');
+      if (extra) press(`${source} extra`, extra);
     });
     for (const end of ['pointerup', 'pointercancel', 'pointerleave']) {
       button.addEventListener(end, () => {
         releasePedal(source);
-        if (action === 'brake') release('touch slide');
+        release(`${source} extra`);
       });
     }
     // Holding a button must not select text or open the phone's copy menu.

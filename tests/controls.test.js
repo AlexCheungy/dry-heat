@@ -8,8 +8,8 @@ const page = new EventTarget();
 globalThis.addEventListener = page.addEventListener.bind(page);
 document.addEventListener = () => {};
 const touchButton = (action) => Object.assign(new EventTarget(), { dataset: { action } });
-const [gasButton, brakeButton] = ['gas', 'brake'].map(touchButton);
-document.querySelectorAll = () => [gasButton, brakeButton];
+const [gasButton, brakeButton, nitroButton] = ['gas', 'brake', 'boost'].map(touchButton);
+document.querySelectorAll = () => [gasButton, brakeButton, nitroButton];
 
 const game = { driving: true, paused: false, log: [] };
 connectInput({
@@ -67,6 +67,18 @@ test('the Brake button also slides, and lets go of both', () => {
   assert.equal(controls.brake && controls.slide, true);
   brakeButton.dispatchEvent(new Event('pointerup'));
   assert.equal(controls.brake || controls.slide, false);
+});
+
+test('the Nitro button also holds the gas, without diving in the air', () => {
+  car.airTime = 1;
+  gasButton.dispatchEvent(new Event('pointerdown'));
+  controls.dive = false;
+  nitroButton.dispatchEvent(new Event('pointerdown'));
+  assert.deepEqual([controls.boost, controls.gas, controls.dive], [true, true, false]);
+  gasButton.dispatchEvent(new Event('pointerup'));
+  assert.equal(controls.gas, true);
+  nitroButton.dispatchEvent(new Event('pointerup'));
+  assert.equal(controls.boost || controls.gas, false);
 });
 
 test('holding a touch button does not open the copy menu', () => {

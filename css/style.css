@@ -3,6 +3,7 @@
   --ink: #3a1730;
   --cream: #fff0dc;
   --red: #e23d2e;
+  --touch-size: min(84px, 20vw);
 }
 
 * {
@@ -217,7 +218,6 @@ kbd {
 }
 
 #touch {
-  --size: min(84px, 20vw);
   position: fixed;
   inset: auto 12px 14px;
   align-items: flex-end;
@@ -227,17 +227,22 @@ kbd {
 
 #touch div {
   display: grid;
-  grid-template-columns: var(--size) var(--size);
+  grid-template-columns: var(--touch-size) var(--touch-size);
   gap: 8px;
 }
 
 #touch button {
-  height: var(--size);
+  height: var(--touch-size);
   padding: 0;
   font-size: 14px;
   opacity: 0.88;
   pointer-events: auto;
   touch-action: none;
+}
+
+/* Above Gas */
+#touch [data-action='boost'] {
+  grid-column: 2;
 }
 
 @media (pointer: coarse) {
@@ -259,13 +264,10 @@ kbd {
     height: 100px;
   }
 
+  /* Above Brake, beside Nitro */
   #dash {
+    right: calc(var(--touch-size) + 26px);
     bottom: 112px;
-  }
-
-  /* Phones have no nitro button */
-  #nitro {
-    display: none;
   }
 }
 
