@@ -83,6 +83,12 @@ start page. A test checks that they match.
   set by `src/world/index.js`. Changing that order moves the plants and rocks.
 - **Adding a building or ramp?** The tests fail if a ramp throws the car into a building.
 
+## Visitor counts
+
+The live page uses [GoatCounter](https://www.goatcounter.com) to count visits and presses of the
+Drive button. It sets no cookies. To count your own copy, change the address in `index.html`, or
+delete that script to count nothing.
+
 ## Credits
 
 - [three.js](https://threejs.org) r128, loaded from cdnjs.

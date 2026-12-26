@@ -49,7 +49,14 @@
           No clock and no goal. Just a jackrabbit, three wheels, a valley full of red rock and the
           whole Strip to jump off.
         </p>
-        <button id="drive" disabled>Loading</button>
+        <button
+          id="drive"
+          data-goatcounter-click="played"
+          data-goatcounter-title="Pressed Drive"
+          disabled
+        >
+          Loading
+        </button>
         <p id="keys">
           <b>On the ground:</b> <kbd>W A S D</kbd> or arrows drive, <kbd>Space</kbd> drifts,
           <kbd>Shift</kbd> burns nitro.<br />
@@ -58,7 +65,7 @@
           <kbd>A</kbd> <kbd>D</kbd> to roll. Nitro pushes wherever the nose points.<br />
           <kbd>R</kbd> back to the road. <kbd>P</kbd> pause. <kbd>U</kbd> mph or km/h.
         </p>
-        <p id="version">Version 1.4.1</p>
+        <p id="version">Version 1.5.0</p>
       </div>
     </div>
 
@@ -79,12 +86,14 @@
     </div>
 
     <script>
-      // Runs even if the game's own files cannot load. A missing web font is harmless.
+      // Runs even if the game's own files cannot load. A missing web font or a blocked
+      // visitor counter is harmless.
       addEventListener(
         'error',
         ({ target }) => {
           const drive = document.getElementById('drive');
-          if (target.tagName === 'LINK' || !drive.disabled) return;
+          const harmless = target.tagName === 'LINK' || target.id === 'counter';
+          if (harmless || !drive.disabled) return;
           drive.textContent = 'Not available';
           document.getElementById('intro').textContent =
             'The game could not load. Check your connection and refresh the page. ' +
@@ -93,6 +102,15 @@
         true,
       );
     </script>
+    <!-- Counts visits, and presses of the Drive button. It skips localhost. -->
+    <script
+      id="counter"
+      data-goatcounter="https://dryheat.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.v5.js"
+      crossorigin="anonymous"
+      integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+    ></script>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>
