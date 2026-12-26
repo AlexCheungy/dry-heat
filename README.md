@@ -20,8 +20,8 @@ There is no clock and no goal. Some places to start:
 - Jump the canyon, or climb the red rock and leap off the top.
 - Drive the raised highways, on or off them wherever you like, and go round the Big Zero loop.
 - Ride the observation tower's elevator, then drive off the edge.
-- Climb the LED sphere and the black pyramid, or launch off the Eiffel Tower ramp.
-- Jump the lake to set off the fountains, and drive through the mall.
+- Climb the black pyramid, or launch off the Eiffel Tower ramp.
+- Take a ramp over the lake to set off the fountains, and drive through the mall.
 - Flip, spin and roll in the air. A clean landing counts, and the longest jump is remembered.
 
 ## Run it

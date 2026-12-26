@@ -1,10 +1,9 @@
-/** The big LED sphere: four ramps run up onto its crown. */
+/** The big LED sphere. It is solid, and a car that lands on its crown can drive there. */
 import * as THREE from 'three';
 import { surfaces } from '../colliders.js';
-import { addRamp } from '../parts.js';
-import { addMesh, materials, onFrame, sphere } from '../scene.js';
+import { addMesh, onFrame, sphere } from '../scene.js';
 
-const { PI, cos, sin, sqrt } = Math;
+const { sqrt } = Math;
 
 export const LED_SPHERE = { x: -190, y: 17, z: 1180, radius: 62 };
 
@@ -68,24 +67,4 @@ export function buildLedSphere() {
       return squared < crown ** 2 ? y + sqrt(radius * radius - squared) : -99;
     },
   });
-
-  // Each ramp meets the sphere at 70% of its radius, at the same slope as the sphere there.
-  const meetDistance = radius * 0.7;
-  const meetHeight = y + sqrt(radius * radius - meetDistance * meetDistance);
-  const slope = meetDistance / (meetHeight - y);
-  const footDistance = meetDistance + (meetHeight + 1.1) / slope;
-  const middle = (meetDistance + footDistance) / 2 - 0.6;
-  for (let i = 0; i < 4; i++) {
-    const yaw = (i * PI) / 2;
-    addRamp({
-      x: x - sin(yaw) * middle,
-      z: z - cos(yaw) * middle,
-      yaw,
-      width: 15,
-      length: footDistance - meetDistance + 1.2,
-      startY: -1.1,
-      endY: meetHeight + 0.5 * slope,
-      material: materials.stone,
-    });
-  }
 }

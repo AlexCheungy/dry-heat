@@ -92,7 +92,7 @@ export function fly(dt, boosting) {
     velocity.addScaledVector(car.forward, 34 * dt);
   }
   if (car.position.y > CEILING && velocity.y > 0) velocity.y *= exp(-3 * dt);
-  const gravity = abs(velocity.y) < 6 ? 8 : 12; // softer near the top, for hang time
+  const gravity = abs(velocity.y) < 6 ? 10.7 : 16; // softer near the top, for hang time
   velocity.y -= gravity * (controls.brake ? 0.75 : 1) * dt;
 }
 

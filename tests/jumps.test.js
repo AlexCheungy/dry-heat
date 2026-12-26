@@ -6,7 +6,7 @@ import { headingTo, wrapAngle } from '../src/math.js';
 import { decks, isInsideBank } from '../src/world/colliders.js';
 import { dustDevils } from '../src/world/dustDevils.js';
 import { highways } from '../src/world/highways.js';
-import { LAKE, isInLake, updateFountains } from '../src/world/strip/fountainLake.js';
+import { LAKE, fountainFlow, isInLake, updateFountains } from '../src/world/strip/fountainLake.js';
 import { LED_SPHERE } from '../src/world/strip/ledSphere.js';
 import { MALL } from '../src/world/strip/mall.js';
 import { TOWER } from '../src/world/strip/observationTower.js';
@@ -21,7 +21,6 @@ const height = () => car.position.y;
 /** Every ramp that throws the car into the air. The last deck of the truck is nearly flat. */
 const ramps = decks.filter((deck) => !deck.isHighway && deck.endY - deck.startY > 3);
 const nameOf = (ramp) => `ramp at ${ramp.x.toFixed()}, ${ramp.z.toFixed()}`;
-const isSphereRamp = (ramp) => hypot(ramp.x - LED_SPHERE.x, ramp.z - LED_SPHERE.z) < 120;
 
 function takeRamp(ramp, { speed, side = 0, skew = 0 }) {
   const { sin: s, cos: c, length, width } = ramp;
@@ -39,16 +38,13 @@ function takeRamp(ramp, { speed, side = 0, skew = 0 }) {
   );
 }
 
-test('there are ramps to test', () => assert.equal(ramps.length, 10));
+test('there are ramps to test', () => assert.equal(ramps.length, 6));
 
 test('the car leaves every ramp without twisting', () => {
   for (const ramp of ramps) {
-    // The dome curves away, so only straight runs up it should stay level.
-    const sides = isSphereRamp(ramp) ? [0] : [-0.33, 0, 0.33];
-    const skews = isSphereRamp(ramp) ? [0] : [-0.06, 0, 0.06];
     for (const speed of [22, 45]) {
-      for (const side of sides) {
-        for (const skew of skews) {
+      for (const side of [-0.33, 0, 0.33]) {
+        for (const skew of [-0.06, 0, 0.06]) {
           takeRamp(ramp, { speed, side, skew });
           let worst = 0;
           run(5, () => {
@@ -134,7 +130,7 @@ test('with the controls let go, the car levels out', () => {
   launch({ x: 0, y: 300, z: -300, speed: 45 });
   car.up.set(1, 0, 0);
   run(3);
-  assert.ok(car.up.y > 0.8);
+  assert.ok(abs(car.up.x) < 0.2 && car.up.y > 0.5); // no lean, though the nose may drop
 });
 
 test('a clean flip is announced, and a roof landing is a wipe-out', () => {
@@ -186,17 +182,15 @@ test('the boulevard leads into the elevator, and off the top', () => {
   assert.ok(peak(12, airTime) > 4);
 });
 
-test('the LED sphere can be climbed from every side, and is solid between ramps', () => {
+test('the LED sphere is solid from every side', () => {
   const { x, y, z, radius } = LED_SPHERE;
-  for (let i = 0; i < 4; i++) {
-    const yaw = (i * PI) / 2;
-    launch({ x: x - sin(yaw) * 125, z: z - cos(yaw) * 125, yaw, speed: 45 }, { gas: true });
-    assert.ok(peak(12, height) > y + radius - 1);
+  for (let i = 0; i < 8; i++) {
+    const yaw = (i * PI) / 4;
+    launch({ x: x - sin(yaw) * 100, z: z - cos(yaw) * 100, yaw, speed: 42 }, { gas: true });
+    run(3);
+    const { position } = car;
+    assert.ok(hypot(position.x - x, position.y - y, position.z - z) > radius - 2);
   }
-  launch({ x: x - 70, z: z - 70, yaw: PI / 4, speed: 42 }, { gas: true });
-  run(2);
-  const { position } = car;
-  assert.ok(hypot(position.x - x, position.y - y, position.z - z) > radius - 2);
 });
 
 test('the pyramid can be driven up', () => {
@@ -217,6 +211,15 @@ test('jumping the lake starts the fountains and keeps the car dry', () => {
     assert.equal(shows, 1);
     for (let i = 0; i < 20; i++) updateFountains(1, 0, { x: 0, y: 0, z: 0 }); // let it finish
   }
+});
+
+test('the fountains rise while the car is still on the ramp', () => {
+  const foot = { x: LAKE.x, y: STRIP_LEVEL, z: LAKE.z - LAKE.halfLength - 35 };
+  assert.equal(updateFountains(0.1, 0, foot), true);
+  for (let i = 0; i < 7; i++) updateFountains(0.1, 0, foot);
+  assert.equal(fountainFlow(), 1);
+  for (let i = 0; i < 20; i++) updateFountains(1, 0, { x: 0, y: 0, z: 0 });
+  assert.equal(fountainFlow(), 0);
 });
 
 test('the mall can be driven straight through', () => {

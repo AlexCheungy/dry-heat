@@ -1,6 +1,6 @@
 /** The hotel lake: a ramp at each end, and a fountain show when you take one. */
 import * as THREE from 'three';
-import { smoothstep } from '../../math.js';
+import { clamp, smoothstep } from '../../math.js';
 import { addBuilding, addRamp } from '../parts.js';
 import {
   addInstances,
@@ -21,11 +21,14 @@ const { PI, abs, cos, max, sin } = Math;
 export const LAKE = { x: 105, z: 1345, halfWidth: 46, halfLength: 58 };
 
 const SHOW_SECONDS = 16;
+const RISE_SECONDS = 0.7;
+const FALL_SECONDS = 1.5;
 const RAMP_CENTRE = LAKE.halfLength + 19; // distance of each ramp from the middle of the lake
 
 const jets = []; // {x, z, height, delay}
 let spray;
 let timeLeft = 0;
+let flow = 0; // from 0, off, to 1, full height
 
 export const isInLake = (x, z) =>
   (x - LAKE.x) ** 2 / LAKE.halfWidth ** 2 + (z - LAKE.z) ** 2 / LAKE.halfLength ** 2 < 1;
@@ -108,8 +111,11 @@ export function buildFountainLake() {
 
 function isOnRamp({ x, y, z }) {
   const fromRampCentre = abs(abs(z - LAKE.z) - RAMP_CENTRE);
-  return abs(x - LAKE.x) < 9 && fromRampCentre < 17 && y > 0.3 && y < 16;
+  return abs(x - LAKE.x) < 9 && fromRampCentre < 17 && y < 16;
 }
+
+/** How far the jets are up, from 0 to 1. */
+export const fountainFlow = () => flow;
 
 /** Runs the show. Returns true on the frame that a new one starts. */
 export function updateFountains(dt, clock, carPosition) {
@@ -118,10 +124,11 @@ export function updateFountains(dt, clock, carPosition) {
     started = timeLeft <= 0;
     timeLeft = SHOW_SECONDS;
   }
-  if (timeLeft <= -1) return started; // one extra second lets the last jets drop
+  if (timeLeft <= 0 && flow === 0) return started;
 
   timeLeft -= dt;
-  const power = smoothstep(0, 1.5, timeLeft) * smoothstep(SHOW_SECONDS, 14.5, timeLeft);
+  flow = clamp(flow + (timeLeft > 0 ? dt / RISE_SECONDS : -dt / FALL_SECONDS));
+  const power = smoothstep(0, 1, flow);
   jets.forEach(({ x, z, height, delay }, i) => {
     const dance =
       (0.35 + 0.65 * abs(sin(clock * 1.3 + delay))) * (0.75 + 0.25 * sin(clock * 3.1 + delay * 2));
