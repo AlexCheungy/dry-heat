@@ -61,6 +61,9 @@ npm run lint
 npm run format
 ```
 
+For each release, raise the version in both `package.json` and `index.html`, which shows it on the
+start page. A test checks that they match.
+
 ## How it fits together
 
 | Path              | Job                                                                 |

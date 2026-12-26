@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createResolutionScaler } from '../src/resolution.js';
 import { fitView } from '../src/ui/view.js';
+
+test('the start page shows the version in package.json', () => {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.ok(readFileSync('index.html', 'utf8').includes(`>Version ${version}<`));
+});
 
 test('resizing redraws, so a paused game never goes black', () => {
   const calls = [];
