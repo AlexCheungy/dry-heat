@@ -7,7 +7,9 @@ import { connectInput } from '../src/ui/input.js';
 const page = new EventTarget();
 globalThis.addEventListener = page.addEventListener.bind(page);
 document.addEventListener = () => {};
-document.querySelectorAll = () => [];
+const touchButton = (action) => Object.assign(new EventTarget(), { dataset: { action } });
+const [gasButton, brakeButton] = ['gas', 'brake'].map(touchButton);
+document.querySelectorAll = () => [gasButton, brakeButton];
 
 const game = { driving: true, paused: false, log: [] };
 connectInput({
@@ -46,6 +48,33 @@ test('gas held from the ground does not dive, but pressing it in the air does', 
   key('keyup', 'KeyW');
   key('keydown', 'KeyW');
   assert.equal(controls.dive, true);
+});
+
+test('the Gas button dives when tapped in the air, not when held from the ground', () => {
+  gasButton.dispatchEvent(new Event('pointerdown'));
+  car.airTime = 1;
+  assert.equal(controls.gas, true);
+  assert.equal(controls.dive, false);
+  gasButton.dispatchEvent(new Event('pointerup'));
+  gasButton.dispatchEvent(new Event('pointerdown'));
+  assert.equal(controls.dive, true);
+  gasButton.dispatchEvent(new Event('pointerup'));
+  assert.equal(controls.gas || controls.dive, false);
+});
+
+test('the Brake button also slides, and lets go of both', () => {
+  brakeButton.dispatchEvent(new Event('pointerdown'));
+  assert.equal(controls.brake && controls.slide, true);
+  brakeButton.dispatchEvent(new Event('pointerup'));
+  assert.equal(controls.brake || controls.slide, false);
+});
+
+test('holding a touch button does not open the copy menu', () => {
+  for (const hold of ['touchstart', 'contextmenu']) {
+    const event = new Event(hold, { cancelable: true });
+    gasButton.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true);
+  }
 });
 
 test('after landing, diving needs a new press', () => {

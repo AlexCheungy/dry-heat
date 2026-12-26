@@ -9,7 +9,7 @@ import { controls, releaseAll } from './controls.js';
 import { createResolutionScaler } from './resolution.js';
 import { camera, snapCamera, updateCamera } from './ui/camera.js';
 import { showLanding, showMessage, showPaused, toggleUnit, updateHud } from './ui/hud.js';
-import { connectInput, updateAutoGas } from './ui/input.js';
+import { connectInput } from './ui/input.js';
 import { buildMinimap } from './ui/minimap.js';
 import { pauseSound, playThud, startSound, toggleMute, updateSound } from './ui/sound.js';
 import { draw, fitView } from './ui/view.js';
@@ -57,7 +57,6 @@ function runFrame(time) {
   const ratio = nextPixelRatio(dt);
   if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
 
-  updateAutoGas(driving);
   moveDustDevils(clock);
   if (driving) {
     advancePhysics(dt);

@@ -108,6 +108,11 @@ test('clears the canyon', () => {
 const flights = [
   ['dive flips forwards', { dive: true }, () => car.flips > 4],
   ['brake flips backwards', { brake: true }, () => car.flips < -4],
+  [
+    'the phone brake spins, not rolls',
+    { brake: true, slide: true, left: true },
+    () => car.rolls === 0,
+  ],
   ['left spins left', { left: true }, () => car.spins > 3],
   ['drift and left rolls left', { left: true, drift: true }, () => car.rolls < -5],
 ];

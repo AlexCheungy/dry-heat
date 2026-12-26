@@ -17,6 +17,9 @@ body {
   overflow: hidden;
   background: #b8533a;
   color: var(--cream);
+  -webkit-user-select: none; /* Safari needs the prefix */
+  user-select: none;
+  -webkit-touch-callout: none;
   font:
     16px/1.5 Rubik,
     system-ui,
@@ -209,6 +212,7 @@ kbd {
 }
 
 #touch {
+  --size: min(84px, 20vw);
   position: fixed;
   inset: auto 12px 14px;
   align-items: flex-end;
@@ -218,18 +222,17 @@ kbd {
 
 #touch div {
   display: grid;
-  grid-template-columns: 62px 62px;
+  grid-template-columns: var(--size) var(--size);
   gap: 8px;
 }
 
 #touch button {
-  height: 62px;
+  height: var(--size);
   padding: 0;
   font-size: 14px;
   opacity: 0.88;
   pointer-events: auto;
   touch-action: none;
-  user-select: none;
 }
 
 @media (pointer: coarse) {
@@ -246,13 +249,18 @@ kbd {
   }
 
   #map {
-    bottom: 96px;
+    bottom: 112px;
     width: 100px;
     height: 100px;
   }
 
   #dash {
-    bottom: 158px;
+    bottom: 112px;
+  }
+
+  /* Phones have no nitro button */
+  #nitro {
+    display: none;
   }
 }
 

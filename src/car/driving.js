@@ -57,7 +57,7 @@ export function readGround(normal) {
 }
 
 /** New forward speed after the engine, boost pads and brakes. */
-function applyPedals(speed, dt, boosting, onDeck) {
+function applyPedals(speed, dt, { boosting, onDeck, sliding }) {
   const { x, z } = car.position;
   const onRoad = onDeck || roadDistance(x, z) < 9;
   const cruising = onRoad ? TOP_SPEED.road : TOP_SPEED.sand;
@@ -73,7 +73,8 @@ function applyPedals(speed, dt, boosting, onDeck) {
       if (onPad && forward.x * pad.direction > 0.6 && speed < 66) speed += 75 * dt;
     }
   }
-  if (controls.brake) {
+  // A slide already scrubs off speed: braking too would end it at once.
+  if (controls.brake && !sliding) {
     if (speed > 1) speed -= 42 * dt;
     else if (speed > -15) speed = max(-15, speed - 18 * dt); // reverse
   }
@@ -111,9 +112,10 @@ export function drive(dt, boosting, normal, groundHeight) {
   let normalSpeed = velocity.dot(normal);
 
   const onDeck = groundHeight > terrainHeight(position.x, position.z) + 0.5;
-  forwardSpeed = applyPedals(forwardSpeed, dt, boosting, onDeck);
+  const sliding = controls.slide && abs(car.steer) > 0.3 && forwardSpeed > 12;
+  forwardSpeed = applyPedals(forwardSpeed, dt, { boosting, onDeck, sliding });
 
-  const drifting = controls.drift && abs(forwardSpeed) > 12;
+  const drifting = sliding || (controls.drift && abs(forwardSpeed) > 12);
   if (drifting) forwardSpeed *= exp(-0.22 * dt);
   forgiveCrookedLanding(dt);
   sideSpeed *= exp(-(drifting || car.settleTime > 0 ? 1.5 : 7) * dt);

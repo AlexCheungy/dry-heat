@@ -46,7 +46,10 @@ Any other static file server works too.
 | Space               | Drift         | Hold with A or D to roll         |
 | Shift               | Nitro         | Nitro, wherever the nose points  |
 
-R returns to the road, P pauses, M mutes and U switches between mph and km/h. Phones get buttons.
+R returns to the road, P pauses, M mutes and U switches between mph and km/h.
+
+Phones get four buttons: Left, Right, Brake and Gas. Turning while braking drifts. In the air, tap
+Gas again to dive, or hold Brake to backflip.
 
 ## Develop
 

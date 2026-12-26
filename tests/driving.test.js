@@ -32,6 +32,19 @@ test('brakes to a stop, then reverses', () => {
   assert.ok(car.velocity.z < -5);
 });
 
+test("the phone's brake drifts in a turn, but stops the car when going straight", () => {
+  const driftWith = (held) => {
+    launch({ x: 0, z: 900, speed: 40 }, { ...held, left: true });
+    return peak(1.5, () => car.driftTime);
+  };
+  const phone = driftWith({ brake: true, slide: true });
+  const keyboard = driftWith({ drift: true });
+  assert.ok(phone > keyboard * 0.8, `${phone} s against ${keyboard} s`);
+  launch({ x: 0, z: 900, speed: 40 }, { brake: true, slide: true });
+  run(1.1);
+  assert.ok(car.velocity.z < 3);
+});
+
 test('nitro burns while held and refills as soon as it is released', () => {
   launch({ x: 0, z: 900 }, { boost: true });
   run(1);

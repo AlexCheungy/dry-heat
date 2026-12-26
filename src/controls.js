@@ -8,6 +8,8 @@ export const controls = {
   left: false,
   right: false,
   drift: false,
+  /** The phone's Brake button: turning while braking slides the car. Does nothing in the air. */
+  slide: false,
   boost: false,
   /** Nose down in the air. Landing clears it, so it must be pressed again for each jump. */
   dive: false,

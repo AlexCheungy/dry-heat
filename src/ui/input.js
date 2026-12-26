@@ -1,7 +1,6 @@
 /** Turns keys and touch buttons into car controls and game commands. */
 import { car } from '../car/car.js';
-import { controls, press, release, releaseAll } from '../controls.js';
-import { isTouch } from '../settings.js';
+import { press, release, releaseAll } from '../controls.js';
 
 const DRIVING_KEYS = {
   KeyW: 'gas',
@@ -17,11 +16,15 @@ const DRIVING_KEYS = {
   ShiftRight: 'boost',
 };
 
-/** On touch screens the gas is always on, except while braking. */
-export function updateAutoGas(driving) {
-  if (!isTouch) return;
-  if (driving && !controls.brake) press('auto', 'gas');
-  else release('auto');
+/** Gas pressed again in the air means dive. */
+function pressPedal(source, action) {
+  press(source, action);
+  if (action === 'gas' && car.airTime > 0.1) press(`${source} dive`, 'dive');
+}
+
+function releasePedal(source) {
+  release(source);
+  release(`${source} dive`);
 }
 
 /**
@@ -41,16 +44,11 @@ export function connectInput(game) {
     if (action && game.isDriving()) {
       event.preventDefault();
       if (event.repeat || game.isPaused()) return;
-      press(event.code, action);
-      // Gas pressed again in the air means dive.
-      if (action === 'gas' && car.airTime > 0.1) press(`${event.code} dive`, 'dive');
+      pressPedal(event.code, action);
     }
     if (!event.repeat) commands[event.code]?.();
   });
-  addEventListener('keyup', (event) => {
-    release(event.code);
-    release(`${event.code} dive`);
-  });
+  addEventListener('keyup', (event) => releasePedal(event.code));
   addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !game.isPaused()) game.togglePause();
@@ -62,10 +60,18 @@ export function connectInput(game) {
     button.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       if (game.isPaused()) game.togglePause();
-      press(source, action);
+      pressPedal(source, action);
+      if (action === 'brake') press('touch slide', 'slide');
     });
     for (const end of ['pointerup', 'pointercancel', 'pointerleave']) {
-      button.addEventListener(end, () => release(source));
+      button.addEventListener(end, () => {
+        releasePedal(source);
+        if (action === 'brake') release('touch slide');
+      });
+    }
+    // Holding a button must not select text or open the phone's copy menu.
+    for (const hold of ['touchstart', 'contextmenu']) {
+      button.addEventListener(hold, (event) => event.preventDefault(), { passive: false });
     }
   }
 }
