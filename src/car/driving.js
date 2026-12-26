@@ -10,7 +10,7 @@ import { GRAVITY, WHEEL_RADIUS } from './constants.js';
 
 const { abs, atan2, cos, exp, hypot, max, min, sin } = Math;
 
-const TOP_SPEED = { sand: 52, road: 56, boost: 80 }; // metres per second
+const TOP_SPEED = { sand: 65, road: 70, boost: 100 }; // metres per second
 
 const forward = new THREE.Vector3();
 const left = new THREE.Vector3();
@@ -70,7 +70,7 @@ function applyPedals(speed, dt, { boosting, onDeck, sliding }) {
   if (onDeck) {
     for (const pad of boostPads) {
       const onPad = abs(x - pad.x) < 11 && abs(z - pad.z) < 7;
-      if (onPad && forward.x * pad.direction > 0.6 && speed < 66) speed += 75 * dt;
+      if (onPad && forward.x * pad.direction > 0.6 && speed < 82) speed += 75 * dt;
     }
   }
   // A slide already scrubs off speed: braking too would end it at once.

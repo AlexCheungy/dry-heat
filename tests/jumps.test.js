@@ -152,11 +152,28 @@ test('a clean flip is announced, and a roof landing is a wipe-out', () => {
   assert.deepEqual(messages[0], ['Wrong way up']);
 });
 
-test('a dust devil throws the car up', () => {
-  const { x, z } = dustDevils[0];
-  launch({ x, y: terrainHeight(x, z) + 0.2, z });
-  const top = peak(6, height) - terrainHeight(x, z);
-  assert.ok(top > 30 && top < 150);
+test('a dust devil whirls the car round, then throws it on the way it was going', () => {
+  for (const { x, z } of dustDevils) {
+    for (const yaw of [0, 2, 4]) {
+      const ground = terrainHeight(x, z);
+      launch({ x: x - 10 * sin(yaw), y: ground + 3, z: z - 10 * cos(yaw), yaw, speed: 30 });
+      let turned = 0;
+      let before = car.yaw;
+      let heading;
+      run(3, () => {
+        const caught = car.twister || car.devilTime > 0;
+        if (!caught) heading = atan2(car.velocity.x, car.velocity.z);
+        turned += abs(wrapAngle(car.yaw - before));
+        before = car.yaw;
+        return car.devilTime > 0; // thrown
+      });
+      assert.ok(turned > 6 * PI, `only turned ${turned}`);
+      assert.ok(abs(wrapAngle(atan2(car.velocity.x, car.velocity.z) - heading)) < 0.1);
+      const top = peak(6, height) - ground;
+      assert.ok(top > 35 && top < 100, `rose ${top}`);
+      assert.equal(car.twister, null);
+    }
+  }
 });
 
 test('highway banks are solid from underneath', () => {

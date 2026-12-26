@@ -29,11 +29,12 @@ export const car = {
   spins: 0,
   rolls: 0,
 
-  // Set while something else is moving the car. See bigZeroRide.js and elevator.js.
+  // Set while something else is moving the car. See bigZeroRide.js, elevator.js and twister.js.
   bigZero: null,
   bigZeroLaps: 0,
   elevator: null,
-  devilTime: 0, // seconds until a dust devil is announced again
+  twister: null,
+  devilTime: 0, // seconds until a dust devil can catch the car again
 
   // For drawing only.
   wheelAngle: 0,
@@ -78,6 +79,7 @@ export function placeCar(x, y, z, yaw) {
     rolls: 0,
     bigZero: null,
     elevator: null,
+    twister: null,
   });
 }
 

@@ -9,7 +9,7 @@ import { describeTrick } from './tricks.js';
 const { abs, atan2, cos, exp, hypot, max, sin } = Math;
 
 const CEILING = 420;
-const MAX_BOOST_SPEED = 95;
+const MAX_BOOST_SPEED = 118;
 const TURN_SPEED = { pitch: 3.7, turn: 2.9, roll: 5.2 }; // radians per second
 
 const axis = new THREE.Vector3();

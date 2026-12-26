@@ -1,4 +1,4 @@
-/** Dust devils: wandering updraughts that throw you skyward. */
+/** Dust devils: wandering twisters. See car/twister.js for what they do to the car. */
 import * as THREE from 'three';
 import { worldRandom } from '../math.js';
 import { addGroup, addMesh, neon } from './scene.js';
@@ -79,7 +79,7 @@ export function buildDustDevils() {
   }
 }
 
-/** Runs before the physics, because the car is lifted by wherever these are now. */
+/** Runs before the physics, because the car is caught by wherever these are now. */
 export function moveDustDevils(clock) {
   for (const devil of dustDevils) {
     const { group, shells, offset } = devil;

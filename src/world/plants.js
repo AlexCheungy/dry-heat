@@ -21,13 +21,18 @@ const { hypot } = Math;
 
 const AREA = 1380;
 
+/** Where the truck and canyon jumps fly and land, however fast they are taken. */
+const jumpLines = [
+  Array.from({ length: 60 }, (_, i) => sidestep(TRUCK, 1.2 - Math.PI / 2, i * 8)),
+  Array.from({ length: 130 }, (_, i) => ({ x: -20, z: (i - 65) * 8 })),
+];
+
 function isOpenGround(x, z) {
   return (
     hypot(x, z) <= 690 &&
     canyonDepth(x, z) <= 0.2 &&
     hypot(x - TRUCK.x, z - TRUCK.z) >= 60 &&
-    hypot(x - TRUCK.x - 70, z - TRUCK.z - 25) >= 60 && // where the truck jump lands
-    hypot(x + 76, z - 415) >= 20 && // and where it lands with nitro
+    distanceToLines(jumpLines, x, z) >= 16 &&
     hypot(x, z + 540) >= 100 && // the gas station and start line
     !keepClear.some((area) => hypot(area.x - x, area.z - z) < area.radius) &&
     terrainSlope(x, z) <= 0.2 &&

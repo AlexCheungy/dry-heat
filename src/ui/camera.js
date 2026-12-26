@@ -58,10 +58,13 @@ function placeBehindCar(car, speed) {
     wanted.addScaledVector(car.forward, -10).addScaledVector(car.up, 4.6);
     return;
   }
-  const weight = travelWeight(car, speed);
-  const x = lerp(sin(car.yaw), car.velocity.x / (speed || 1), weight);
-  const z = lerp(cos(car.yaw), car.velocity.z / (speed || 1), weight);
-  heading.set(x, 0, z).normalize();
+  // In a dust devil, hold still and watch the car whirl round.
+  if (!car.twister) {
+    const weight = travelWeight(car, speed);
+    const x = lerp(sin(car.yaw), car.velocity.x / (speed || 1), weight);
+    const z = lerp(cos(car.yaw), car.velocity.z / (speed || 1), weight);
+    heading.set(x, 0, z).normalize();
+  }
   wanted.addScaledVector(heading, -9.5 - speed * 0.03 - min(5, car.airTime * 3));
   wanted.y += 4.3;
   wanted.y = max(wanted.y, surfaceHeight(wanted.x, wanted.z, car.position.y + 2) + 1.6);

@@ -22,6 +22,7 @@ There is no clock and no goal. Some places to start:
 - Ride the observation tower's elevator, then drive off the edge.
 - Climb the black pyramid, or launch off the Eiffel Tower ramp.
 - Take a ramp over the lake to set off the fountains, and drive through the mall.
+- Drive into a dust devil and let it throw you.
 - Flip, spin and roll in the air. A clean landing counts, and the longest jump is remembered.
 
 ## Run it
