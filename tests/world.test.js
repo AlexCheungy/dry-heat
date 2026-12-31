@@ -17,3 +17,17 @@ test('nothing cuts through a roadside sign', () => {
   assert.equal(roadsideSigns.length, 5);
   for (const sign of roadsideSigns) assert.ok(isSignClear(sign));
 });
+
+test('the casino towers stand on the Strip as solid buildings', async () => {
+  const { buildings } = await import('../src/world/colliders.js');
+  for (const [x, z] of [
+    [420, 1000],
+    [430, 1400],
+    [425, 1810],
+  ]) {
+    assert.ok(
+      buildings.some((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ),
+      `no casino at ${x}, ${z}`,
+    );
+  }
+});

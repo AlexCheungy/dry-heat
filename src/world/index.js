@@ -6,6 +6,7 @@ import { buildPlants } from './plants.js';
 import { buildRoadsideSigns } from './signs.js';
 import { buildSky } from './sky.js';
 import { buildBigWheel, buildBoulevard, buildHotels, buildPyramid } from './strip/boulevard.js';
+import { buildCasinos } from './strip/casinos.js';
 import { buildEiffelTower } from './strip/eiffelTower.js';
 import { buildFountainLake } from './strip/fountainLake.js';
 import { buildLedSphere } from './strip/ledSphere.js';
@@ -32,6 +33,7 @@ export function buildWorld() {
   buildObservationTower();
   buildNeonRabbit();
   buildHotels();
+  buildCasinos();
   buildBigWheel();
 
   buildDustDevils();
