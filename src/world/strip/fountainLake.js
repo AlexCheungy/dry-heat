@@ -73,6 +73,7 @@ export function buildFountainLake() {
     at: [x, -0.95, z],
     shadow: false,
   });
+  lake.userData.nonSolid = true;
   lake.scale.set(halfWidth, halfLength, 1);
   lake.rotation.x = -PI / 2;
   const kerb = addMesh(torus(1, 0.02, 6, 80), cream, { at: [x, -0.9, z], shadow: false });
@@ -107,6 +108,7 @@ export function buildFountainLake() {
     jets.map(() => (jet) => jet.scale.setScalar(0)),
     { shadow: false },
   );
+  spray.userData.nonSolid = true;
 }
 
 function isOnRamp({ x, y, z }) {

@@ -15,7 +15,7 @@ export const POINTS_PER_ROW = CELLS + 1;
 /** Height of the flat plain the Strip stands on. */
 export const PLAIN = -1;
 
-export const BIG_ZERO = { x: 10, y: 28, z: 190, radius: 22 };
+export const BIG_ZERO = { x: 10, y: 28, z: 190, radius: 22, lane: 11.5 };
 export const MOTEL = { x: -505, z: 200 };
 export const TRUCK = { x: -300, z: 330 };
 export const GAS_STATION = { x: -46, z: -568 };

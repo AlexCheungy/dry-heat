@@ -36,6 +36,7 @@ export function addRamp({ x, z, yaw, width, length, startY, endY, material = mat
       shadow: false,
     });
     stripe.rotation.x = tilt;
+    stripe.userData.nonSolid = true; // paint on the slab
   }
   for (let i = 0; i < 4; i++) {
     const along = (i + 0.5) / 4;

@@ -53,7 +53,7 @@ function travelWeight(car, speed) {
 
 function placeBehindCar(car, speed) {
   wanted.copy(car.position);
-  if (car.bigZero) {
+  if (car.bigZero || car.trackRide) {
     heading.copy(car.forward);
     wanted.addScaledVector(car.forward, -10).addScaledVector(car.up, 4.6);
     return;
@@ -73,16 +73,17 @@ function placeBehindCar(car, speed) {
 function chase(car, dt) {
   const speed = speedOf(car);
   const smoothing = (rate) => (jumpToCar ? 1 : ease(rate, dt));
-  const up = car.bigZero ? car.up : UP;
+  const guided = car.bigZero || car.trackRide;
+  const up = guided ? car.up : UP;
 
   placeBehindCar(car, speed);
-  camera.position.lerp(wanted, smoothing(car.bigZero ? 14 : 9));
+  camera.position.lerp(wanted, smoothing(guided ? 14 : 9));
   const distance = camera.position.distanceTo(car.position);
   if (distance > MAX_DISTANCE) camera.position.lerp(car.position, 1 - MAX_DISTANCE / distance);
   const groundHeight = terrainHeight(camera.position.x, camera.position.z);
   camera.position.y = max(camera.position.y, groundHeight + 1.2);
 
-  camera.up.lerp(up, smoothing(car.bigZero ? 12 : 5)).normalize();
+  camera.up.lerp(up, smoothing(guided ? 12 : 5)).normalize();
   wanted.copy(car.position).addScaledVector(heading, 7).addScaledVector(up, 2);
   lookingAt.lerp(wanted, smoothing(14));
   camera.lookAt(lookingAt);

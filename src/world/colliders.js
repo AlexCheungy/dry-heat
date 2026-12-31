@@ -3,6 +3,7 @@
  * as they are built, and the physics reads these lists.
  */
 import { lerp } from '../math.js';
+import { propHeight } from './solids.js';
 import { terrainHeight } from './terrain.js';
 
 const { abs, max } = Math;
@@ -64,7 +65,7 @@ export function surfaceHeight(x, z, y) {
   for (const { minX, maxX, minZ, maxZ, top } of buildings) {
     if (top > height && top < y + 1 && x > minX && x < maxX && z > minZ && z < maxZ) height = top;
   }
-  return height;
+  return propHeight(x, z, y, height);
 }
 
 /** Inside a highway's earth bank, which only happens when arriving from underneath. */

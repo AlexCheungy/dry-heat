@@ -124,11 +124,11 @@ function drawDeck(line) {
       column > 0 && column < 5 ? underside : concrete,
     ],
     doubleSided,
-  );
+  ).userData.highway = true;
 
   for (const side of [-1, 1]) {
     const glow = neon(side < 0 ? 0xff4f8b : 0x4ff2e0, { side: THREE.DoubleSide });
-    addRibbon(
+    const lineLight = addRibbon(
       line,
       [0.05, 0.24],
       (point, yaw, lift) => [
@@ -136,7 +136,9 @@ function drawDeck(line) {
         [1, 1, 1],
       ],
       glow,
-    ).castShadow = false;
+    );
+    lineLight.castShadow = false;
+    lineLight.userData.nonSolid = true;
 
     addRibbon(
       line,
@@ -148,7 +150,7 @@ function drawDeck(line) {
       },
       doubleSided,
       { skip: (point) => bankWidth(riseAbove(point)) <= 0 },
-    );
+    ).userData.highway = true;
   }
 }
 
@@ -184,7 +186,7 @@ function buildHighway(route, samples) {
  */
 export function bigZeroPoint(direction, angle, offset, target = new THREE.Vector3()) {
   const { x, y, z, radius } = BIG_ZERO;
-  const drift = 8.5 - (17 * angle) / (2 * PI) + offset;
+  const drift = BIG_ZERO.lane * (1 - angle / PI) + offset;
   return target.set(
     x + direction * radius * sin(angle),
     y + radius * (1 - cos(angle)),
@@ -251,7 +253,7 @@ function buildBigZero() {
 function buildBoostPads() {
   for (const direction of [-1, 1]) {
     const x = BIG_ZERO.x - direction * 62;
-    const z = BIG_ZERO.z - direction * 8.5;
+    const z = BIG_ZERO.z - direction * BIG_ZERO.lane;
     const group = addGroup(x, BIG_ZERO.y + 0.12, z, (direction * PI) / 2);
     for (let i = 0; i < 5; i++) {
       for (const side of [-1, 1]) {
@@ -260,6 +262,7 @@ function buildBoostPads() {
           at: [side * 2, 0, i * 4 - 8],
           shadow: false,
         });
+        arrow.userData.nonSolid = true;
         arrow.rotation.y = side * 0.6;
       }
     }

@@ -92,6 +92,7 @@ export function buildNeonRabbit() {
     at: [0, 8, 0],
     shadow: false,
   });
+  arm.userData.motionRadius = 18;
   arm.rotation.y = PI;
   onFrame(({ clock }) => {
     shoulder.rotation.z = reducedMotion ? 0.7 : 0.75 + sin(clock * 2.4) * 0.28;

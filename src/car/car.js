@@ -31,6 +31,7 @@ export const car = {
 
   // Set while something else is moving the car. See bigZeroRide.js, elevator.js and twister.js.
   bigZero: null,
+  trackRide: null,
   bigZeroLaps: 0,
   elevator: null,
   twister: null,
@@ -78,6 +79,7 @@ export function placeCar(x, y, z, yaw) {
     spins: 0,
     rolls: 0,
     bigZero: null,
+    trackRide: null,
     elevator: null,
     twister: null,
   });

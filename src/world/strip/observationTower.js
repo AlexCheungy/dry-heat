@@ -37,7 +37,7 @@ export function buildObservationTower() {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  addMesh(cylinder(7, 7, deckY - 6, 24), glass, { at: [x, deckY / 2 + 6, z], shadow: false });
+  addMesh(cylinder(7, 7, deckY - 20, 24), glass, { at: [x, deckY / 2 - 1, z], shadow: false });
 
   // prettier-ignore
   const profile = [
@@ -72,6 +72,7 @@ export function buildObservationTower() {
   });
 
   const cab = addMesh(cylinder(6.4, 6.4, 0.5, 24), gold, { at: [x, -1.1, z], shadow: false });
+  cab.userData.nonSolid = true; // The elevator moves with the car.
   onFrame(({ car }) => {
     cab.position.y = car.elevator ? car.position.y - 0.35 : -1.1;
   });

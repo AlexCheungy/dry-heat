@@ -103,6 +103,7 @@ export function buildBoulevard() {
   const floor = addMesh(new THREE.PlaneGeometry(1000, 1480), paving, { at: [0, PLAIN, 1540] });
   floor.rotation.x = -PI / 2;
   floor.castShadow = false;
+  floor.userData.nonSolid = true;
 
   addRibbon(
     boulevard,
@@ -116,9 +117,25 @@ export function buildBoulevard() {
     roadMaterial,
   ).castShadow = false;
 
+  addWelcomeSign(32, -6, 768, 0);
+  for (const side of [-4.6, 4.6]) addCircle(32 + side, 770, 1.1, 20);
+
+  onFrame(({ night }) => {
+    for (const material of nightLit) material.emissiveIntensity = 0.12 + night * 0.95;
+  });
+}
+
+export function buildPalmsAndLamps(routes) {
   const palms = [];
+  const lamps = [];
+  const entrances = routes
+    .flatMap(({ path }) => [path[0], path.at(-1)])
+    .filter((p) => abs(p.x) < 40);
+  const clear = (side, z) => !entrances.some((p) => side * p.x > 0 && abs(p.z - z) < 14);
   for (let z = 815; z < 2080; z += 24) {
     for (const side of [-1, 1]) {
+      if ((z - 815) % 48 === 0 && clear(side, z + 12)) lamps.push({ x: side * 25, z: z + 12 });
+      if (!clear(side, z)) continue;
       palms.push({ x: side * 25, z });
       addCircle(side * 25, z, 0.5, 11);
     }
@@ -132,22 +149,14 @@ export function buildBoulevard() {
     }),
   );
 
-  const lamps = palms.filter((_, i) => i % 4 < 2);
   const raised = (y) =>
     lamps.map(
       ({ x, z }) =>
         (lamp) =>
-          lamp.position.set(x * 0.86, y, z + 12),
+          lamp.position.set(x * 0.86, y, z),
     );
   addInstances(cylinder(0.12, 0.18, 9, 6), materials.dark, raised(3.5));
   addInstances(sphere(0.6, 10), materials.bulb, raised(8.3), { shadow: false });
-
-  addWelcomeSign(32, -6, 768, 0);
-  for (const side of [-4.6, 4.6]) addCircle(32 + side, 770, 1.1, 20);
-
-  onFrame(({ night }) => {
-    for (const material of nightLit) material.emissiveIntensity = 0.12 + night * 0.95;
-  });
 }
 
 /** Black glass pyramid: drive up any side and off the point. */
@@ -192,7 +201,7 @@ export function buildPyramid() {
   addMesh(cylinder(9, 1.5, 1500, 16), beam, {
     at: [x, 873, z],
     shadow: false,
-  });
+  }).userData.nonSolid = true;
   onFrame(({ night }) => {
     beam.opacity = night * 0.4;
   });
@@ -204,9 +213,9 @@ export function buildHotels() {
   // prettier-ignore
   const hotels = [
     [-120, 900, 70, 62, 46, teal], [-250, 960, 46, 96, 60, plum], [320, 1120, 54, 88, 60, sand],
-    [-330, 1330, 50, 74, 70, gold], [300, 1560, 52, 104, 56, plum], [-215, 1760, 60, 58, 80, teal],
-    [-262, 1560, 44, 70, 96, sand],
-    [-270, 1840, 54, 112, 54, sand], [270, 1930, 60, 80, 60, gold], [130, 1950, 56, 44, 60, teal],
+    [300, 1560, 52, 104, 56, plum], [-215, 1760, 60, 58, 80, teal],
+    [-440, 1560, 44, 70, 96, sand],
+    [-270, 1840, 54, 112, 54, sand], [390, 1930, 60, 80, 60, gold], [250, 1820, 56, 44, 54, teal],
   ];
   for (const hotel of hotels) addBuilding(...hotel);
 }
