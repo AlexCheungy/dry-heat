@@ -262,6 +262,7 @@ function buildMotelSign() {
   for (let i = 0; i < 4; i++) {
     for (const turn of [0, PI]) {
       const point = addMesh(cone(1.1, 11, 4), i % 2 ? gold : pink, { parent: star });
+      point.userData.motionRadius = 6;
       point.rotation.z = (i * PI) / 4 + turn;
     }
   }

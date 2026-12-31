@@ -4,8 +4,18 @@ import { buildGround } from './ground.js';
 import { buildHighways } from './highways.js';
 import { buildPlants } from './plants.js';
 import { buildRoadsideSigns } from './signs.js';
+import { scene } from './scene.js';
+import { indexSolids } from './solids.js';
 import { buildSky } from './sky.js';
-import { buildBigWheel, buildBoulevard, buildHotels, buildPyramid } from './strip/boulevard.js';
+import {
+  buildBigWheel,
+  buildBoulevard,
+  buildHotels,
+  buildPalmsAndLamps,
+  buildPyramid,
+} from './strip/boulevard.js';
+import { buildCasinos } from './strip/casinos.js';
+import { casinoRoutes } from './strip/tracks.js';
 import { buildEiffelTower } from './strip/eiffelTower.js';
 import { buildFountainLake } from './strip/fountainLake.js';
 import { buildLedSphere } from './strip/ledSphere.js';
@@ -17,6 +27,7 @@ import { buildObservationTower } from './strip/observationTower.js';
 export function buildWorld() {
   buildSky();
   buildGround();
+  const start = scene.children.length;
   buildHighways();
   buildDesertLandmarks();
   buildRoadsideSigns();
@@ -32,8 +43,11 @@ export function buildWorld() {
   buildObservationTower();
   buildNeonRabbit();
   buildHotels();
+  buildCasinos();
+  buildPalmsAndLamps(casinoRoutes);
   buildBigWheel();
 
+  indexSolids(scene.children.slice(start));
   buildDustDevils();
   moveDustDevils(0);
 }

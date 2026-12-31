@@ -3,6 +3,7 @@ import { buildings } from '../world/colliders.js';
 import { dustDevils } from '../world/dustDevils.js';
 import { terrainColor } from '../world/ground.js';
 import { highways } from '../world/highways.js';
+import { casinoRoutes } from '../world/strip/tracks.js';
 import { EIFFEL_TOWER } from '../world/strip/eiffelTower.js';
 import { LAKE } from '../world/strip/fountainLake.js';
 import { LED_SPHERE } from '../world/strip/ledSphere.js';
@@ -71,6 +72,10 @@ export function buildMinimap() {
     const width = (maxX - minX) / METRES_PER_PIXEL;
     const height = (maxZ - minZ) / METRES_PER_PIXEL;
     context.fillRect(mapX(maxX), mapY(maxZ), width, height);
+  }
+  for (const { path, color } of casinoRoutes) {
+    strokeLine(context, path, color, 3);
+    fillDot(context, path.at(-1), 2.4, color);
   }
   context.fillStyle = '#14121c'; // the pyramid
   context.fillRect(mapX(275), mapY(1045), 40, 40);

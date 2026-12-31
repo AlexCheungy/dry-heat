@@ -8,6 +8,7 @@ import { stepCar } from './car/physics.js';
 import { controls, releaseAll } from './controls.js';
 import { createResolutionScaler } from './resolution.js';
 import { camera, snapCamera, updateCamera } from './ui/camera.js';
+import { createCarView } from './ui/carView.js';
 import { showLanding, showMessage, showPaused, toggleUnit, updateHud } from './ui/hud.js';
 import { connectInput } from './ui/input.js';
 import { buildMinimap } from './ui/minimap.js';
@@ -39,9 +40,12 @@ const nextPixelRatio = createResolutionScaler(sharpest);
 
 const fitWindow = () => fitView(renderer, innerWidth, innerHeight);
 
+const carView = createCarView(car);
+
 function advancePhysics(dt) {
   unspentTime += dt;
   while (unspentTime >= PHYSICS_STEP) {
+    carView.capture();
     stepCar(PHYSICS_STEP);
     unspentTime -= PHYSICS_STEP;
   }
@@ -63,9 +67,10 @@ function runFrame(time) {
     if (updateFountains(dt, clock, car.position)) showMessage('Fountain show');
     updateHud(car, dt);
   }
-  const night = updateDaylight({ clock, driving, carPosition: car.position });
-  runAnimations({ dt, clock, night, car });
-  updateCamera({ dt, clock, car, driving });
+  const view = driving ? carView.sample(unspentTime / PHYSICS_STEP) : car;
+  const night = updateDaylight({ clock, driving, carPosition: view.position });
+  runAnimations({ dt, clock, night, car: view });
+  updateCamera({ dt, clock, car: view, driving });
   centreSkyOn(camera.position);
   updateSound({
     speed: speedOf(car),
@@ -80,6 +85,7 @@ function startDriving() {
   clock = 0;
   car.nitro = 0.6;
   placeAtStart();
+  carView.capture();
   snapCamera();
   byId('menu').hidden = true;
   byId('hud').hidden = false;
@@ -98,6 +104,7 @@ function togglePause() {
 function reset() {
   if (!driving || paused) return;
   returnToRoad();
+  carView.capture();
   snapCamera();
 }
 

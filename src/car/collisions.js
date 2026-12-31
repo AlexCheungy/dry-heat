@@ -1,6 +1,9 @@
 /** Keeps the car out of solid things and inside the map. */
+import * as THREE from 'three';
+import { meshContact } from '../world/solids.js';
+import { landOnTrack } from './trackRide.js';
 import { clamp } from '../math.js';
-import { buildings, circles, isInsideBank } from '../world/colliders.js';
+import { buildings, circles, isInsideBank, surfaceHeight } from '../world/colliders.js';
 import { LED_SPHERE } from '../world/strip/ledSphere.js';
 import { car, carEvents } from './car.js';
 
@@ -93,12 +96,92 @@ export function hitSolids() {
   hitLedSphere();
 }
 
+const centre = new THREE.Vector3();
+const radius = CAR_HEIGHT / 2;
+const bodyOffsets = [0, 1.65, -1.65];
+
+/** Sample the cockpit, nose and tail. The centre handles driveable top faces
+ * so a wheel reaching the far lip cannot end a jump early. */
+function bodyContact(track = null) {
+  for (const offset of bodyOffsets) {
+    centre.copy(car.position).addScaledVector(car.up, radius).addScaledVector(car.forward, offset);
+    const hit = meshContact(centre, car.velocity, radius, track);
+    if (hit && (!offset || hit.normal.y < 0.25)) return hit;
+  }
+  return null;
+}
+
+/** Sweep in increments shorter than the body radius, including at full nitro. */
+function sweepScenery(dt) {
+  const { position, velocity } = car;
+  const steps = Math.max(1, Math.ceil((velocity.length() * dt) / (radius * 0.5)));
+  for (let i = 0; i < steps; i++) {
+    const oldY = position.y;
+    position.addScaledVector(velocity, dt / steps);
+    // Use the height before each substep so a fast fall cannot skip a thin roof.
+    if (position.y < oldY && !car.grounded) {
+      const floor = surfaceHeight(position.x, position.z, oldY);
+      if (oldY >= floor && position.y <= floor) {
+        position.y = floor;
+        return;
+      }
+    }
+    const hit = bodyContact();
+    if (!hit) continue;
+    if (
+      hit.face.highway &&
+      car.grounded &&
+      !isInsideBank(position.x, position.z, position.y) &&
+      surfaceHeight(position.x, position.z, oldY) > oldY - 0.4
+    ) {
+      continue;
+    }
+    if (hit.face.track && landOnTrack(hit)) return;
+    const { normal, point } = hit;
+    // Preserve the existing suspension and launch angles on drivable surfaces.
+    if (
+      normal.y > 0.25 &&
+      oldY > point.y - 1.6 &&
+      Math.abs(surfaceHeight(point.x, point.z, point.y) - point.y) < 0.45
+    ) {
+      continue;
+    }
+    if (normal.y > 0.5) {
+      const floor = surfaceHeight(position.x, position.z, oldY);
+      if (Math.abs(floor - point.y) < 0.55 && oldY >= floor - 0.65) {
+        position.y = Math.max(position.y, floor);
+        continue;
+      }
+    }
+    resolveContact(hit);
+  }
+}
+
+function resolveContact({ point, normal }) {
+  const { position, velocity } = car;
+  const impact = -velocity.dot(normal);
+
+  position.addScaledVector(normal, radius - centre.distanceTo(point) + 0.001);
+  velocity.addScaledVector(normal, impact * (normal.y > 0.65 ? 1 : 1.25));
+  if (impact > HARD_HIT) carEvents.thud(impact);
+}
+
+/** Keep track riders clear of other scenery without hitting their own road. */
+export function checkTrackClearance(track) {
+  const hit = bodyContact(track);
+  if (!hit) return;
+  car.trackRide = null;
+  car.grounded = false;
+  resolveContact(hit);
+}
+
 /** Moves the car, unless that would take it into a highway's earth bank from below. */
 export function moveCar(dt) {
   const { position, velocity } = car;
   const { x, y, z } = position;
   const wasClear = !isInsideBank(x, z, y);
-  position.addScaledVector(velocity, dt);
+  sweepScenery(dt);
+  if (car.trackRide) return;
   if (!wasClear || !isInsideBank(position.x, position.z, position.y)) return;
   position.x = x;
   position.z = z;

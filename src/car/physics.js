@@ -6,10 +6,11 @@ import { surfaceHeight } from '../world/colliders.js';
 import { isInLake } from '../world/strip/fountainLake.js';
 import { rideBigZero, tryEnterBigZero } from './bigZeroRide.js';
 import { car, carEvents, speedOf } from './car.js';
-import { hitSolids, holdInsideMap, moveCar } from './collisions.js';
+import { checkTrackClearance, hitSolids, holdInsideMap, moveCar } from './collisions.js';
 import { drive, readGround } from './driving.js';
 import { rideElevator, tryEnterElevator } from './elevator.js';
 import { fly, touchDown } from './flying.js';
+import { enterTrack, rideTrack } from './trackRide.js';
 import { rideTwister, tryEnterTwister } from './twister.js';
 
 const { max, min, random } = Math;
@@ -37,8 +38,11 @@ function updateSuspension(dt) {
 function checkGrounded(groundHeight) {
   const wasGrounded = car.grounded;
   const roofClearance = wasGrounded ? 0 : 1.4 * (1 - car.up.y); // upturned cars land on the roof
-  car.grounded = car.position.y - groundHeight - roofClearance < 0.3;
-  if (car.grounded && !wasGrounded && !touchDown(normal)) car.grounded = false;
+  car.grounded = car.position.y - groundHeight - roofClearance < (wasGrounded ? 0.3 : 0.06);
+  // A jump can clear a second lip by centimetres while still rising away from it.
+  if (car.grounded && !wasGrounded && (car.velocity.dot(normal) > 0 || !touchDown(normal))) {
+    car.grounded = false;
+  }
 }
 
 function wadeThroughLake() {
@@ -54,6 +58,12 @@ export function stepCar(dt) {
   updateSteering(dt);
   const boosting = updateNitro(dt);
   updateSuspension(dt);
+  if (car.trackRide) {
+    const { track } = car.trackRide;
+    rideTrack(dt, boosting);
+    checkTrackClearance(track);
+    return;
+  }
   if (car.bigZero) {
     rideBigZero(dt);
     return;
@@ -72,9 +82,9 @@ export function stepCar(dt) {
   if (car.grounded) drive(dt, boosting, normal, groundHeight);
   else fly(dt, boosting);
 
-  const previousX = car.position.x;
+  const { x: previousX, z: previousZ } = car.position;
   moveCar(dt);
-  if (tryEnterBigZero(previousX)) return;
+  if (car.trackRide || enterTrack(previousX, previousZ) || tryEnterBigZero(previousX)) return;
 
   hitSolids();
   tryEnterElevator();

@@ -32,7 +32,7 @@ function isOpenGround(x, z) {
     hypot(x, z) <= 690 &&
     canyonDepth(x, z) <= 0.2 &&
     hypot(x - TRUCK.x, z - TRUCK.z) >= 60 &&
-    distanceToLines(jumpLines, x, z) >= 16 &&
+    distanceToLines(jumpLines, x, z) >= 25 &&
     hypot(x, z + 540) >= 100 && // the gas station and start line
     !keepClear.some((area) => hypot(area.x - x, area.z - z) < area.radius) &&
     terrainSlope(x, z) <= 0.2 &&

@@ -9,7 +9,7 @@ import { GRAVITY, WHEEL_RADIUS } from './constants.js';
 const { PI, abs, cos, hypot, max, sin } = Math;
 
 const HALF_TRACK = 4.6;
-const LANE_CENTRE = 8.5; // from the middle of the deck to the way in
+const LANE_CENTRE = BIG_ZERO.lane; // from the middle of the deck to the way in
 const MIN_ENTRY_SPEED = 18;
 
 /** Starts a ride if the car has just crossed the foot of the loop in the entry lane. */
@@ -20,7 +20,7 @@ export function tryEnterBigZero(previousX) {
   const crossed =
     (previousX - BIG_ZERO.x) * direction < 0 && (position.x - BIG_ZERO.x) * direction >= 0;
   const onDeck = abs(position.y - BIG_ZERO.y) < 1.5;
-  const inLane = lane > 1.5 && lane < 15.5;
+  const inLane = lane > LANE_CENTRE - 6.6 && lane < LANE_CENTRE + 6.6;
   if (!crossed || !onDeck || !inLane || abs(velocity.x) <= MIN_ENTRY_SPEED) return false;
 
   car.bigZero = {
